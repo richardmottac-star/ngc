@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FLUXO DE TRABALHO NGC - CASA CIVIL</title>
+<style>
+:root {
+  --bg:#f7f8fa; --text:#0f1520; --muted:#55657d;
+  --panel:#ffffff; --card:#ffffff; --border:#d1d5db;
+  --accent:#0b72ff; --accent2:#16a34a; --warn:#f59e0b; --orange:#f97316; --danger:#ef4444;
+  --shadow:0 8px 24px rgba(15,21,32,.08);
+}
+.theme-dark {
+  --bg:#0f172a; --text:#e5e7eb; --muted:#9ca3af;
+  --panel:#111827; --card:#1f2937; --border:#374151;
+  --accent:#60a5fa; --accent2:#22c55e; --warn:#f59e0b; --orange:#f97316; --danger:#ef4444;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.theme-gray {
+  --bg:#e5e7eb; --text:#111827; --muted:#4b5563;
+  --panel:#f3f4f6; --card:#ffffff; --border:#d1d5db;
+  --accent:#6b7280;
+  --shadow:0 4px 12px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Inter,Arial;text-transform:uppercase;}
+header{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--border)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:8px 16px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav button{background:#fff;border:1px solid var(--border);padding:10px 14px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow);}
+nav button.active{border-color:var(--accent);color:var(--accent)}
+.user-info{margin-left:12px;font-size:12px;color:var(--muted);}
+main{width:100vw;padding:16px}
+.section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow);}
+.section.full{height:calc(100vh - 100px);display:flex;flex-direction:column;}
+h2{margin:0 0 12px 0;font-size:18px}
+.grid{display:grid;gap:12px}
+.grid.cols-2{grid-template-columns:repeat(2,1fr)}
+.grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.grid.cols-4{grid-template-columns:repeat(4,1fr)}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow);text-align:center}
+.kpi .label{color:var(--muted);font-size:12px}
+.kpi .value{font-size:26px;margin-top:6px;font-weight:800}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px;width:100%;box-shadow:var(--shadow);flex:1}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;text-align:left;vertical-align:top}
+th{background:#eef3fb;font-weight:800}
+.table-wrap table thead{position:sticky;top:0;background:#eef3fb;z-index:2}
+table, th, td { border: 1px solid var(--border); }
+tbody tr:nth-child(even) { background: #f9fafb; }
+tbody tr:nth-child(odd) { background: #ffffff; }
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select,.toolbar textarea{background:var(--card);border:1px solid var(--border);padding:12px;border-radius:10px;box-shadow:var(--shadow);}
+.toolbar button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;}
+.toolbar button.secondary{background:#fff;color:var(--text);border:1px solid var(--border)}
+.form-vertical{display:flex;flex-direction:column;gap:14px}
+.form-vertical label{font-size:12px;color:var(--text);margin-bottom:6px;font-weight:800}
+.form-vertical input,.form-vertical select,.form-vertical textarea{width:100%;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--card);}
+.status-badge{display:inline-block;padding:6px 12px;border-radius:12px;font-size:12px;border:1px solid var(--border);font-weight:800;white-space:pre-line}
+.status-ok{color:var(--accent2);border-color:var(--accent2);background:#eaf7ef}
+.status-warn{color:var(--warn);border-color:var(--warn);background:#fff6e6}
+.status-orange{color:var(--orange);border-color:var(--orange);background:#fff0e8}
+.status-danger{color:var(--danger);border-color:var(--danger);background:#ffeceb}
+.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.login-card{width:520px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.brand-login{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.brand-login img{height:44px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-backdrop.show{display:flex}
+.modal{width:600px;background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 12px 0}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+input, select, textarea, th, td, button { text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-login">
+      <img id="login-logo" src="logo.png" alt="LOGO"/>
+      <h1 style="font-size:18px;margin:0;">FLUXO DE TRABALHO NGC - CASA CIVIL</h1>
+    </div>
+    <p class="tag">ACESSO INICIAL: RICHARD / 55859700</p>
+    <div class="toolbar" style="flex-direction:column;align-items:stretch">
+      <input id="login-user" type="text" placeholder="USUÁRIO" value="RICHARD"/>
+      <input id="login-pass" type="password" placeholder="SENHA" value="55859700"/>
+      <button id="btn-login">ENTRAR</button>
+      <button id="btn-create-admin" class="secondary">CRIAR/RESETAR ADMIN</button>
+      <p id="login-msg" class="tag"></p>
+    </div>
+  </div>
+</div>
+
+<header id="app-header" class="hidden">
+  <div class="header-inner">
+    <div class="brand">
+      <img id="app-logo" src="logo.png" alt="LOGO"/>
+      <div class="title">FLUXO DE TRABALHO NGC - CASA CIVIL</div>
+    </div>
+    <nav>
+      <button id="tab-dashboard" class="active">DASHBOARD</button>
+      <button id="tab-fila">FILA DE TRABALHO</button>
+      <button id="tab-registros">REGISTROS</button>
+      <button id="tab-novo">NOVO REGISTRO</button>
+      <button id="tab-relatorios">RELATÓRIOS</button>
+      <button id="tab-importar">IMPORTAR/EXPORTAR</button>
+      <button id="tab-config">CONFIGURAÇÕES</button>
+      <button id="btn-logout" class="secondary">SAIR</button>
+      <span class="user-info" id="user-info"></span>
+    </nav>
+  </div>
+</header>
+
+<main id="app-main" class="hidden">
+  <section id="dashboard" class="section full">
+    <h2>DASHBOARD</h2>
+    <div class="grid cols-4" style="margin-bottom:12px">
+      <div class="kpi"><div class="label">PARADOS (≥ 15 DIAS)</div><div class="value" id="kpi-parados">0</div></div>
+      <div class="kpi"><div class="label">AÇÃO ≤ LIMITE</div><div class="value" id="kpi-acao-limite">0</div></div>
+      <div class="kpi"><div class="label">FINALIZAÇÃO ≤ LIMITE</div><div class="value" id="kpi-final-limite">0</div></div>
+      <div class="kpi"><div class="label">FILA PENDENTE</div><div class="value" id="kpi-fila">0</div></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px;max-height:280px">
+      <table>
+        <thead><tr><th>PROCESSO</th><th>RAZÃO SOCIAL</th><th>STATUS</th><th>DIAS PARADO</th><th>AÇÃO</th><th>FINALIZAÇÃO</th></tr></thead>
+        <tbody id="tbody-criticos"></tbody>
+      </table>
+    </div>
+    <div class="grid cols-4" style="margin-top:12px">
+      <div class="kpi"><div class="label">TOTAL</div><div class="value" id="kpi-total">0</div></div>
+      <div class="kpi"><div class="label">EM ANDAMENTO</div><div class="value" id="kpi-andamento">0</div></div>
+      <div class="kpi"><div class="label">FINALIZADOS</div><div class="value" id="kpi-finalizado">0</div></div>
+      <div class="kpi"><div class="label">TEMPO MÉDIO (DIAS)</div><div class="value" id="kpi-tempo">0</div></div>
+    </div>
+    <div class="grid cols-4" style="flex:1">
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">STATUS</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-status"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">TÉCNICOS</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-tecnicos"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">SETORES</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-setores"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">FINALIZAÇÕES POR MÊS</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-finalizacoes"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">ATRASADOS (≥ 15 DIAS)</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-atrasados"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">TEMPO MÉDIO POR SETOR</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-tempo-setor"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">EVOLUÇÃO POR TÉCNICO</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-evol-tec"></canvas></div></div>
+      <div class="section"><h3 style="margin:0 0 8px 0;font-size:14px;color:var(--muted)">DISTRIBUIÇÃO POR ASSUNTO</h3><div class="chart-box" style="min-height:240px"><canvas id="chart-assuntos"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="fila" class="section full hidden">
+    <h2>FILA DE TRABALHO</h2>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>PROCESSO SGPE</label><input id="fila-sgpe" type="text"/></div></div>
+      <div class="form-vertical"><div><label>ASSUNTO</label><select id="fila-assunto"></select></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>DATA FILA</label><input id="fila-data" type="text" placeholder="DD/MM/AAAA"/></div></div>
+      <div class="form-vertical"><div><label>Nº DIAS</label><input id="fila-dias" type="text" disabled/></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>TÉCNICO DIRECIONADO</label><select id="fila-tecnico"></select></div></div>
+      <div class="form-vertical"><div><label>STATUS (SOMENTE VISUAL)</label><input id="fila-status" type="text" value="PENDENTE" disabled/></div></div>
+    </div>
+    <div class="toolbar" style="margin-bottom:10px"><button id="btn-fila-add">ADICIONAR À FILA</button><span id="fila-msg" class="tag"></span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>PROCESSO SGPE</th><th>ASSUNTO</th><th>DATA FILA</th><th>Nº DIAS</th><th>TÉCNICO</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
+        <tbody id="tbody-fila"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="registros" class="section full hidden">
+    <h2>REGISTROS</h2>
+    <div class="toolbar">
+      <input id="filter-search" type="text" placeholder="BUSCAR POR RAZÃO SOCIAL, PROCESSO, CNPJ..."/>
+      <select id="filter-status"><option value="">STATUS (TODOS)</option></select>
+      <select id="filter-tecnico"><option value="">TÉCNICO (TODOS)</option></select>
+      <select id="filter-setor"><option value="">SETOR (TODOS)</option></select>
+      <button id="btn-filter-atrasados" class="secondary">MOSTRAR APENAS ATRASADOS</button>
+      <button id="btn-clear-filters" class="secondary">LIMPAR FILTROS</button>
+      <span class="tag" id="count-visible">0 VISÍVEIS</span>
+    </div>
+    <div class="table-wrap" style="margin-top:10px;">
+      <table>
+        <thead>
+          <tr>
+            <th>DATA CADASTRO</th><th>CNPJ</th><th>RAZÃO SOCIAL</th><th>Nº PROCESSO</th><th>Nº TR</th>
+            <th>SETOR ATUAL</th><th>ASSUNTO</th><th style="min-width:220px">STATUS</th>
+            <th>TÉCNICO</th><th>DATA MOVIMENTAÇÃO</th><th>TEMPO (DIAS)</th>
+            <th style="min-width:160px">AÇÃO</th><th style="min-width:160px">FINALIZAÇÃO</th>
+            <th>OBSERVAÇÕES</th><th>AÇÕES</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="novo" class="section full hidden">
+    <h2>NOVO REGISTRO</h2>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>DATA CADASTRO</label><input id="new-data" type="text" placeholder="DD/MM/AAAA"/></div></div>
+      <div class="form-vertical"><div><label>CNPJ</label><input id="new-cnpj" type="text"/></div></div>
+    </div>
+    <div class="form-vertical" style="margin-bottom:12px"><div><label>RAZÃO SOCIAL</label><input id="new-razao" type="text"/></div></div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>Nº PROCESSO</label><input id="new-proc" type="text"/></div></div>
+      <div class="form-vertical"><div><label>Nº TR</label><input id="new-tr" type="text"/></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>SETOR ATUAL</label><select id="new-setor"></select></div></div>
+      <div class="form-vertical"><div><label>ASSUNTO</label><select id="new-assunto"></select></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>STATUS</label><select id="new-status"></select></div></div>
+      <div class="form-vertical"><div><label>TÉCNICO</label><select id="new-tecnico"></select></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>DATA MOVIMENTAÇÃO</label><input id="new-mov" type="text" placeholder="DD/MM/AAAA"/></div></div>
+      <div class="form-vertical"><div><label>PRAZO PARA AÇÃO (DIAS)</label><input id="new-prazo-acao" type="number" min="0" placeholder="EX.: 5"/></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:12px">
+      <div class="form-vertical"><div><label>PRAZO PARA FINALIZAÇÃO (DIAS)</label><input id="new-prazo-final" type="number" min="0" placeholder="EX.: 8"/></div></div>
+      <div class="form-vertical"><div><label>OBSERVAÇÕES</label><textarea id="new-obs" rows="5"></textarea></div></div>
+    </div>
+    <div class="toolbar" style="margin-top:10px">
+      <button id="btn-add">ADICIONAR</button>
+      <span id="new-msg" class="tag"></span>
+    </div>
+  </section>
+
+  <section id="relatorios" class="section full hidden">
+    <h2>RELATÓRIOS</h2>
+    <div class="toolbar">
+      <select id="report-type">
+        <option value="status">POR STATUS</option>
+        <option value="tecnico">POR TÉCNICO</option>
+        <option value="setor">POR SETOR</option>
+        <option value="atrasados">ATRASADOS (≥ 15 DIAS)</option>
+        <option value="tempo-setor">TEMPO MÉDIO POR SETOR</option>
+        <option value="finalizacoes-mes">FINALIZAÇÕES POR MÊS</option>
+        <option value="mais-recentes">MOVIMENTAÇÕES MAIS RECENTES</option>
+        <option value="sem-mov-x">SEM MOVIMENTAÇÃO ≥ X DIAS</option>
+        <option value="fila-historico">FILA DE TRABALHO (HISTÓRICO)</option>
+      </select>
+      <input id="report-xdias" type="number" min="1" value="30"/>
+      <button id="btn-run-report">GERAR RELATÓRIO</button>
+      <button id="btn-export-pdf" class="secondary">EXPORTAR PDF (FILA)</button>
+      <button id="btn-export-excel" class="secondary">EXPORTAR EXCEL (RELATÓRIO)</button>
+      <button id="btn-export-csv" class="secondary">EXPORTAR CSV (RELATÓRIO)</button>
+      <span class="tag" id="report-count">0 ITENS</span>
+    </div>
+    <div class="table-wrap" style="margin-top:10px;">
+      <table>
+        <thead id="report-head"></thead>
+        <tbody id="report-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="importar" class="section full hidden">
+    <h2>IMPORTAR/EXPORTAR</h2>
+    <div class="grid cols-3" style="flex:1">
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">IMPORTAR JSON</h3>
+        <div class="form-vertical">
+          <div><label>ARQUIVO</label><input type="file" id="fileJson" accept=".json"/></div>
+          <div class="toolbar"><button id="btn-import-json">IMPORTAR JSON</button><span id="import-msg-json" class="tag"></span></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">IMPORTAR CSV (REGISTROS)</h3>
+        <div class="form-vertical">
+          <div><label>ARQUIVO</label><input type="file" id="fileCsv" accept=".csv"/></div>
+          <div class="toolbar"><button id="btn-import-csv">IMPORTAR CSV</button><span id="import-msg-csv" class="tag"></span></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">EXPORTAR DADOS</h3>
+        <div class="toolbar">
+          <button id="btn-export-json">BAIXAR DADOS.JSON</button>
+          <button id="btn-export-csv-data" class="secondary">BAIXAR DADOS.CSV</button>
+          <button id="btn-export-xlsx-data" class="secondary">BAIXAR DADOS.XLSX</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="config" class="section full hidden">
+    <h2>CONFIGURAÇÕES</h2>
+    <div class="grid cols-2" style="flex:1;gap:20px">
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">TEMA E CORES</h3>
+        <div class="form-vertical">
+          <div><label>MODO</label>
+            <select id="theme-select">
+              <option value="light">CLARO</option>
+              <option value="dark">ESCURO</option>
+              <option value="gray">CINZA</option>
+            </select>
+          </div>
+          <div><label>COR DE FUNDO</label><input type="color" id="bg-color" value="#f7f8fa"/></div>
+          <div><label>COR DE DESTAQUE</label><input type="color" id="accent-color" value="#0b72ff"/></div>
+          <div><label>COR DO TEXTO</label><input type="color" id="text-color" value="#0f1520"/></div>
+          <div class="toolbar"><button id="btn-apply-theme">APLICAR</button><button id="btn-reset-theme" class="secondary">PADRÃO</button></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">LOGO</h3>
+        <div class="form-vertical">
+          <div><label>SELECIONAR IMAGEM</label><input type="file" id="logo-input" accept="image/*"/></div>
+          <div class="toolbar"><button id="btn-save-logo">SALVAR LOGO</button></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">USUÁRIOS</h3>
+        <div class="form-vertical">
+          <div><label>USUÁRIO</label><input id="usr-name" type="text"/></div>
+          <div><label>SENHA</label><input id="usr-pass" type="password"/></div>
+          <div><label>PERFIL</label><select id="usr-role"><option value="admin">ADMIN</option><option value="usuario">USUÁRIO</option></select></div>
+          <div class="toolbar"><button id="btn-add-user">SALVAR USUÁRIO</button><span id="user-msg" class="tag"></span></div>
+        </div>
+      </div>
+      <div class="section">
+        <h3 style="margin:0 0 10px 0;font-size:14px;color:var(--muted);font-weight:800">LISTAS E PRAZOS</h3>
+        <div class="form-vertical">
+          <div><label>TÉCNICOS (UM POR LINHA)</label><textarea id="list-tecnicos" rows="6"></textarea></div>
+          <div><label>SETORES (UM POR LINHA)</label><textarea id="list-setores" rows="6"></textarea></div>
+          <div><label>ASSUNTOS (UM POR LINHA)</label><textarea id="list-assuntos" rows="6"></textarea></div>
+          <div><label>STATUS (UM POR LINHA)</label><textarea id="list-status" rows="6"></textarea></div>
+          <div class="grid cols-2">
+            <div class="form-vertical"><div><label>LIMITE ALERTA AÇÃO (DIAS)</label><input id="cfg-lim-acao" type="number" min="0" value="5"/></div></div>
+            <div class="form-vertical"><div><label>LIMITE ALERTA FINALIZAÇÃO (DIAS)</label><input id="cfg-lim-final" type="number" min="0" value="8"/></div></div>
+          </div>
+          <div class="toolbar"><button id="btn-save-lists">SALVAR LISTAS E PRAZOS</button><span id="lists-msg" class="tag"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="edit-backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3>EDIÇÃO DO REGISTRO</h3>
+      <div class="grid cols-2" style="margin-bottom:12px">
+        <div class="form-vertical"><div><label>DATA CADASTRO</label><input id="edit-data" type="text" placeholder="DD/MM/AAAA"/></div></div>
+        <div class="form-vertical"><div><label>CNPJ</label><input id="edit-cnpj" type="text"/></div></div>
+      </div>
+      <div class="form-vertical" style="margin-bottom:12px"><div><label>RAZÃO SOCIAL</label><input id="edit-razao" type="text"/></div></div>
+      <div class="grid cols-2" style="margin-bottom:12px">
+        <div class="form-vertical"><div><label>Nº PROCESSO</label><input id="edit-proc" type="text"/></div></div>
+        <div class="form-vertical"><div><label>Nº TR</label><input id="edit-tr" type="text"/></div></div>
+      </div>
+      <div class="grid cols-2" style="margin-bottom:12px">
+        <div class="form-vertical"><div><label>SETOR ATUAL</label><select id="edit-setor"></select></div></div>
+        <div class="form-vertical"><div><label>ASSUNTO</label><select id="edit-assunto"></select></div></div>
+      </div>
+      <div class="grid cols-2" style="margin-bottom:12px">
+        <div class="form-vertical"><div><label>STATUS</label><select id="edit-status"></select></div></div>
+        <div class="form-vertical"><div><label>TÉCNICO</label><select id="edit-tecnico"></select></div></div>
+      </div>
+      <div class="grid cols-2" style="margin-bottom:12px">
+        <div class="form-vertical"><div><label>DATA MOVIMENTAÇÃO</label><input id="edit-mov" type="text" placeholder="DD/MM/AAAA"/></div></div>
+        <div class="form-vertical"><div><label>PRAZO PARA AÇÃO (DIAS)</label><input id="edit-prazo-acao" type="number" min="0"/></div></div>
+      </div>
+      <div class="grid cols-2" style="margin-bottom:12px">
+        <div class="form-vertical"><div><label>PRAZO PARA FINALIZAÇÃO (DIAS)</label><input id="edit-prazo-final" type="number" min="0"/></div></div>
+        <div class="form-vertical"><div><label>OBSERVAÇÕES</label><textarea id="edit-obs" rows="5"></textarea></div></div>
+      </div>
+      <div class="actions">
+        <button id="btn-edit-save">SALVAR</button>
+        <button id="btn-edit-cancel" class="secondary">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tutorial-backdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3>TUTORIAL - FILA DE TRABALHO</h3>
+      <p>- PROCESSO SGPE: informe o número completo.</p>
+      <p>- ASSUNTO: escolha na lista suspensa (configurável em Configurações).</p>
+      <p>- DATA FILA: data de entrada do processo na fila.</p>
+      <p>- Nº DIAS: calculado automaticamente a partir da data da fila.</p>
+      <p>- STATUS: inicia como PENDENTE.</p>
+      <p>- AÇÕES:</p>
+      <ul>
+        <li>ACEITAR: migra para Registros.</li>
+        <li>PEGAR: técnico assume o processo na fila.</li>
+        <li>EXCLUIR: apenas admin.</li>
+      </ul>
+      <div class="actions"><button id="btn-tutorial-close">FECHAR</button></div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer">
+  <div style="text-align:center;padding:12px;font-size:13px;font-weight:600;background:var(--panel);border-top:1px solid var(--border);color:var(--muted);">
+    SISTEMA DESENVOLVIDO POR <span style="color:var(--accent)">RICHARD MOTTA COELHO</span> • USO EXCLUSIVO DOS NGCs
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+  const STORAGE_KEY='ngc_fluxo_v1', USERS_KEY='ngc_users_v1', SESSION_KEY='ngc_session_v1',
+        LOGO_KEY='ngc_logo_v1', THEME_KEY='ngc_theme_v1', LISTS_KEY='ngc_lists_v1',
+        CFG_KEY='ngc_cfg_v1', FILA_KEY='ngc_fila_v1', FILA_HIST_KEY='ngc_fila_hist_v1';
+
+  function loadJSON(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch{return null;}}
+  function saveJSON(k,o){localStorage.setItem(k,JSON.stringify(o));}
+  function parseDateBR(str){if(!str)return null;const p=str.split('/');if(p.length!==3)return null;const [dd,mm,yy]=p.map(x=>parseInt(x,10));const d=new Date(yy,mm-1,dd);return isNaN(d)?null:d;}
+  function fmtDateBR(d){if(!d)return '';return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
+  function daysBetween(startStr,endStr){const s=parseDateBR(startStr);const e=endStr?parseDateBR(endStr):new Date();if(!s||!e||isNaN(s)||isNaN(e))return '';return Math.floor((e-s)/(1000*60*60*24));}
+  function daysUntil(dateStr){const d=parseDateBR(dateStr);if(!d)return '';const today=new Date();today.setHours(0,0,0,0);d.setHours(0,0,0,0);return Math.floor((d - today)/(1000*60*60*24));}
+  function daysIdle(r){if((r['STATUS']||'').toUpperCase()==='FINALIZADO')return 0;const ref=r['DATA MOVIMENTAÇÃO']||r['DATA CADASTRO'];return daysBetween(ref,fmtDateBR(new Date()));}
+  function idleClass(d){if(d<=3)return 'status-ok';if(d<=5)return 'status-warn';if(d<=10)return 'status-orange';return 'status-danger';}
+  function statusLabel(r){const s=(r['STATUS']||'').trim().toUpperCase();if(s==='FINALIZADO')return 'FINALIZADO';const d=daysIdle(r);return `${s}\n${d} DIAS PARADO`; }
+  function addDaysFromToday(n){const d=new Date();d.setDate(d.getDate()+n);return fmtDateBR(d);}
+  function aggregate(arr){const m=new Map();for(const v of arr)m.set(v,(m.get(v)||0)+1);return Array.from(m.entries());}
+  function uniqueKey(r){return (r['Nº PROCESSO']||'').trim()||(r['CNPJ']||'').trim();}
+
+  let registros=loadJSON(STORAGE_KEY)||[];
+  let fila=loadJSON(FILA_KEY)||[];
+  let session=loadJSON(SESSION_KEY);
+  let lists=loadJSON(LISTS_KEY)||{
+    tecnicos:['RICHARD','JANAINA','DANIELA','TANIMERI','ELISANDRA','LARISSA','ZADIR'],
+    setores:['SCC/CS','SCC/FLN','FCEE/SEPCO','SIGEF/INTERGRA','FESPORTE/GEAFC/SEPCO','PTL/SCDIG','FCEE/SAPRE','SAS','FCC','SES/GECOT/PCCON'],
+    assuntos:['LICITAÇÃO','CONTRATO','DILIGÊNCIA','DOCUMENTAÇÃO','ANÁLISE','OUTROS'],
+    status:['EM ANDAMENTO','FINALIZADO','AGUARDANDO DOCUMENTOS','DILIGÊNCIA']
+  };
+  let cfg=loadJSON(CFG_KEY)||{limAcao:5,limFinal:8};
+
+  function createDefaultAdmin(){
+    const users=loadJSON(USERS_KEY)||{};
+    users['RICHARD']={pass:'55859700',role:'admin'};
+    saveJSON(USERS_KEY,users);
+    const msg=document.getElementById('login-msg'); if(msg) msg.textContent='ADMIN CRIADO/RESETADO.';
+  }
+  const usersInit=loadJSON(USERS_KEY); if(!usersInit||!usersInit['RICHARD']) createDefaultAdmin();
+
+  function setUI(on){
+    document.getElementById('login').classList.toggle('hidden',on);
+    document.getElementById('app-header').classList.toggle('hidden',!on);
+    document.getElementById('app-main').classList.toggle('hidden',!on);
+    document.getElementById('app-footer').classList.toggle('hidden',!on);
+    const role=session?.role||'usuario';
+    document.getElementById('tab-novo').disabled=(role!=='admin');
+    document.getElementById('tab-importar').disabled=(role!=='admin');
+    document.getElementById('tab-config').disabled=(role!=='admin');
+    document.getElementById('tab-fila').disabled=false;
+    const ui=document.getElementById('user-info');
+    if(ui&&session){ui.textContent=`USUÁRIO: ${session.user} (${role.toUpperCase()})`;}
+  }
+  setUI(!!session);
+
+  document.getElementById('btn-login').onclick=()=>{
+    const u=document.getElementById('login-user').value.trim();
+    const p=document.getElementById('login-pass').value.trim();
+    const users=loadJSON(USERS_KEY)||{};
+    if(users[u]&&users[u].pass===p){
+      session={user:u,role:users[u].role}; saveJSON(SESSION_KEY,session); setUI(true); updateAll();
+    } else { document.getElementById('login-msg').textContent='USUÁRIO OU SENHA INVÁLIDOS.'; }
+  };
+  document.getElementById('btn-create-admin').onclick=createDefaultAdmin;
+  document.getElementById('btn-logout').onclick=()=>{session=null;localStorage.removeItem(SESSION_KEY);setUI(false);};
+
+  const tabs=[{btn:'tab-dashboard',sec:'dashboard'},{btn:'tab-fila',sec:'fila'},{btn:'tab-registros',sec:'registros'},{btn:'tab-novo',sec:'novo'},{btn:'tab-relatorios',sec:'relatorios'},{btn:'tab-importar',sec:'importar'},{btn:'tab-config',sec:'config'}];
+  tabs.forEach(t=>{
+    document.getElementById(t.btn).onclick=()=>{
+      tabs.forEach(tt=>{document.getElementById(tt.btn).classList.remove('active');document.getElementById(tt.sec).classList.add('hidden');});
+      document.getElementById(t.btn).classList.add('active');document.getElementById(t.sec).classList.remove('hidden');
+      if(t.sec==='dashboard') { updateKPIs(); drawAllCharts(); }
+      if(t.sec==='fila') renderFila();
+      if(t.sec==='registros') renderRegistros();
+    };
+  });
+
+  function populateLists(){
+    const tecTargets=['filter-tecnico','new-tecnico','edit-tecnico','fila-tecnico'];
+    const setTargets=['filter-setor','new-setor','edit-setor'];
+    const assTargets=['fila-assunto','new-assunto','edit-assunto'];
+    const stTargets=['filter-status','new-status','edit-status'];
+    tecTargets.forEach(id=>{const el=document.getElementById(id); if(!el) return; const prev=el.value; el.innerHTML=(id==='filter-tecnico')?'<option value="">TÉCNICO (TODOS)</option>':''; lists.tecnicos.forEach(t=>{const o=document.createElement('option');o.textContent=t;o.value=t;el.appendChild(o);}); if(prev) el.value=prev;});
+    setTargets.forEach(id=>{const el=document.getElementById(id); if(!el) return; const prev=el.value; el.innerHTML=(id==='filter-setor')?'<option value="">SETOR (TODOS)</option>':''; lists.setores.forEach(s=>{const o=document.createElement('option');o.textContent=s;o.value=s;el.appendChild(o);}); if(prev) el.value=prev;});
+    assTargets.forEach(id=>{const el=document.getElementById(id); if(!el) return; const prev=el.value; el.innerHTML=''; lists.assuntos.forEach(a=>{const o=document.createElement('option');o.textContent=a;o.value=a;el.appendChild(o);}); if(prev) el.value=prev;});
+    stTargets.forEach(id=>{const el=document.getElementById(id); if(!el) return; const prev=el.value; el.innerHTML=(id==='filter-status')?'<option value="">STATUS (TODOS)</option>':''; (lists.status||[]).forEach(s=>{const o=document.createElement('option');o.textContent=s;o.value=s;el.appendChild(o);}); if(prev) el.value=prev;});
+    const lt=document.getElementById('list-tecnicos'); if(lt) lt.value=lists.tecnicos.join('\n');
+    const ls=document.getElementById('list-setores'); if(ls) ls.value=lists.setores.join('\n');
+    const la=document.getElementById('list-assuntos'); if(la) la.value=lists.assuntos.join('\n');
+    const lstatus=document.getElementById('list-status'); if(lstatus) lstatus.value=(lists.status||[]).join('\n');
+    document.getElementById('cfg-lim-acao').value=cfg.limAcao;
+    document.getElementById('cfg-lim-final').value=cfg.limFinal;
+  }
+
+  function renderFila(){
+    const dataInput=document.getElementById('fila-data');
+    const diasInput=document.getElementById('fila-dias');
+    if(dataInput&&diasInput){
+      dataInput.oninput=()=>{const d=daysBetween(dataInput.value, fmtDateBR(new Date())); diasInput.value=(typeof d==='number')?`${d} DIAS`:'';};
+    }
+    const tbody=document.getElementById('tbody-fila'); tbody.innerHTML='';
+    fila.forEach((f,i)=>{
+      const dias=daysBetween(f.data, fmtDateBR(new Date()));
+      const cls=idleClass(typeof dias==='number'?dias:0);
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${f.sgpe||''}</td><td>${f.assunto||''}</td><td>${f.data||''}</td>
+        <td><span class="status-badge ${cls}">${typeof dias==='number'?dias:0} DIAS</span></td>
+        <td>${f.tecnico||''}</td><td>${f.status||'PENDENTE'}</td>
+        <td>
+          <button class="secondary" data-act="aceitar" data-idx="${i}">ACEITAR</button>
+          <button class="secondary" data-act="pegar" data-idx="${i}">PEGAR</button>
+          ${session?.role==='admin'?`<button class="secondary" data-act="del" data-idx="${i}">EXCLUIR</button>`:''}
+        </td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('button').forEach(b=>{
+      const act=b.dataset.act, idx=parseInt(b.dataset.idx,10);
+      b.onclick=()=>{
+        if(act==='aceitar'){
+          const item=fila[idx];
+          registros.push({
+            "DATA CADASTRO": item.data||'',
+            "CNPJ": '',
+            "RAZÃO SOCIAL": '',
+            "Nº PROCESSO": item.sgpe||'',
+            "Nº TR": '',
+            "SETOR ATUAL": '',
+            "ASSUNTO": item.assunto||'',
+            "STATUS": "EM ANDAMENTO",
+            "TÉCNICO": item.tecnico||'',
+            "DATA MOVIMENTAÇÃO": '',
+            "PRAZO AÇÃO (DIAS)": '',
+            "PRAZO FINALIZAÇÃO (DIAS)": '',
+            "DATA LIMITE AÇÃO": '',
+            "DATA LIMITE FINALIZAÇÃO": '',
+            "OBSERVAÇÕES": "MIGRADO DA FILA"
+          });
+          const hist=loadJSON(FILA_HIST_KEY)||[];
+          hist.push({...item,status:'ACEITO',aceitoPor:session?.user||'',dataAceite:fmtDateBR(new Date())});
+          saveJSON(FILA_HIST_KEY,hist);
+          fila.splice(idx,1);
+          saveJSON(STORAGE_KEY,registros); saveJSON(FILA_KEY,fila);
+          renderFila(); renderRegistros(); updateKPIs(); drawAllCharts();
+        }
+        if(act==='pegar'){
+          fila[idx].tecnico=session?.user||fila[idx].tecnico;
+          saveJSON(FILA_KEY,fila);
+          renderFila();
+        }
+        if(act==='del'){
+          if(session?.role!=='admin'){alert('SOMENTE ADMIN PODE EXCLUIR NA FILA.');return;}
+          if(confirm('EXCLUIR ESTE ITEM DA FILA?')){
+            fila.splice(idx,1); saveJSON(FILA_KEY,fila); renderFila(); updateKPIs();
+          }
+        }
+      };
+    });
+  }
+
+  document.getElementById('btn-fila-add').onclick=()=>{
+    const sgpe=(document.getElementById('fila-sgpe').value||'').trim();
+    const assunto=(document.getElementById('fila-assunto').value||'').trim();
+    const data=(document.getElementById('fila-data').value||'').trim();
+    const tecnico=(document.getElementById('fila-tecnico').value||'').trim();
+    if(!sgpe||!data){document.getElementById('fila-msg').textContent='INFORME SGPE E DATA DA FILA.';return;}
+    fila.push({sgpe,assunto,data,tecnico,status:'PENDENTE'});
+    saveJSON(FILA_KEY,fila);
+    document.getElementById('fila-msg').textContent='ADICIONADO À FILA.';
+    renderFila(); updateKPIs();
+  };
+
+  function prazoBadge(label,diasRest){
+    if(diasRest==='') return '';
+    const overdue=diasRest<0;
+    const cls=overdue?'status-danger':(diasRest<=cfg.limAcao||diasRest<=cfg.limFinal?'status-warn':'status-ok');
+    const texto=overdue?`${label}\nVENCIDO HÁ ${Math.abs(diasRest)} DIAS`:`${label}\nEM ${diasRest} DIAS`;
+    return `<span class="status-badge ${cls}">${texto}</span>`;
+  }
+
+  function renderRegistros(){
+    const q=(document.getElementById('filter-search').value||'').trim().toUpperCase();
+    const fs=document.getElementById('filter-status').value;
+    const ft=document.getElementById('filter-tecnico').value;
+    const fset=document.getElementById('filter-setor').value;
+    const atrasadosOnly=document.getElementById('btn-filter-atrasados').dataset.on==='1';
+    const filtered=registros.filter(r=>{
+      const textMatch=[r['RAZÃO SOCIAL'],r['Nº PROCESSO'],r['CNPJ']].some(v=>((v||'').toUpperCase()).includes(q));
+      const stMatch=!fs||(r['STATUS']||'')===fs;
+      const teMatch=!ft||(r['TÉCNICO']||'')===ft;
+      const seMatch=!fset||(r['SETOR ATUAL']||'')===fset;
+      const atMatch=!atrasadosOnly||(((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&daysIdle(r)>=15);
+      return textMatch&&stMatch&&teMatch&&seMatch&&atMatch;
+    });
+    document.getElementById('count-visible').textContent=`${filtered.length} VISÍVEIS`;
+    const tbody=document.getElementById('tbody'); tbody.innerHTML='';
+    filtered.forEach((r,i)=>{
+      const idle=daysIdle(r);
+      const tempo=(typeof daysBetween(r['DATA CADASTRO'],r['DATA MOVIMENTAÇÃO'])==='number')?daysBetween(r['DATA CADASTRO'],r['DATA MOVIMENTAÇÃO']):'';
+      const diasAcao=r['DATA LIMITE AÇÃO']?daysUntil(r['DATA LIMITE AÇÃO']):'';
+      const diasFinal=r['DATA LIMITE FINALIZAÇÃO']?daysUntil(r['DATA LIMITE FINALIZAÇÃO']):'';
+      const tr=document.createElement('tr');
+      tr.innerHTML=
+        `<td>${(r['DATA CADASTRO']||'')}</td>
+         <td>${(r['CNPJ']||'')}</td>
+         <td>${(r['RAZÃO SOCIAL']||'')}</td>
+         <td>${(r['Nº PROCESSO']||'')}</td>
+         <td>${(r['Nº TR']||'')}</td>
+         <td>${(r['SETOR ATUAL']||'')}</td>
+         <td>${(r['ASSUNTO']||'')}</td>
+         <td><span class="status-badge ${idleClass(idle)}">${statusLabel(r)}</span></td>
+         <td>${(r['TÉCNICO']||'')}</td>
+         <td>${(r['DATA MOVIMENTAÇÃO']||'')}</td>
+         <td>${tempo}</td>
+         <td>${prazoBadge('AÇÃO', diasAcao)}</td>
+         <td>${prazoBadge('FINALIZAR', diasFinal)}</td>
+         <td>${(r['OBSERVAÇÕES']||'')}</td>
+         <td>
+           <button class="secondary" data-act="edit" data-idx="${i}">EDITAR</button>
+           ${session?.role==='admin'?`<button class="secondary" data-act="del" data-idx="${i}">EXCLUIR</button>`:''}
+         </td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll('button').forEach(b=>{
+      const act=b.dataset.act, idx=parseInt(b.dataset.idx,10);
+      b.onclick=()=>{
+        if(act==='edit') openEditModal(idx);
+        if(act==='del'){
+          if(session?.role!=='admin'){alert('SOMENTE ADMIN PODE EXCLUIR.');return;}
+          if(confirm('EXCLUIR ESTE REGISTRO?')){ registros.splice(idx,1); saveJSON(STORAGE_KEY,registros); renderRegistros(); updateKPIs(); drawAllCharts(); }
+        }
+      };
+    });
+  }
+
+  function updateKPIs(){
+    const total=registros.length;
+    const andamento=registros.filter(r=>(r['STATUS']||'').toUpperCase()==='EM ANDAMENTO').length;
+    const finalizado=registros.filter(r=>(r['STATUS']||'').toUpperCase()==='FINALIZADO').length;
+    const tempos=registros.filter(r=>(r['STATUS']||'').toUpperCase()!=='FINALIZADO').map(r=>daysBetween(r['DATA CADASTRO'],r['DATA MOVIMENTAÇÃO'])).filter(x=>typeof x==='number');
+    const media=tempos.length?Math.round(tempos.reduce((a,b)=>a+b,0)/tempos.length):0;
+    const parados=registros.filter(r=>((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&daysIdle(r)>=15).length;
+    const acaoLim=registros.filter(r=>{const d=r['DATA LIMITE AÇÃO'];const dias=d?daysUntil(d):null;return ((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&(dias!==null)&&dias<=cfg.limAcao;}).length;
+    const finalLim=registros.filter(r=>{const d=r['DATA LIMITE FINALIZAÇÃO'];const dias=d?daysUntil(d):null;return ((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&(dias!==null)&&dias<=cfg.limFinal;}).length;
+    const pendFila=fila.filter(x=>x.status==='PENDENTE').length;
+
+    document.getElementById('kpi-total').textContent=total;
+    document.getElementById('kpi-andamento').textContent=andamento;
+    document.getElementById('kpi-finalizado').textContent=finalizado;
+    document.getElementById('kpi-tempo').textContent=media;
+    document.getElementById('kpi-parados').textContent=parados;
+    document.getElementById('kpi-acao-limite').textContent=acaoLim;
+    document.getElementById('kpi-final-limite').textContent=finalLim;
+    document.getElementById('kpi-fila').textContent=pendFila;
+
+    const criticos=registros
+      .map(r=>({
+        proc:r['Nº PROCESSO']||'',
+        razao:r['RAZÃO SOCIAL']||'',
+        status:(r['STATUS']||'').toUpperCase(),
+        diasParado:daysIdle(r),
+        acao:r['DATA LIMITE AÇÃO']?daysUntil(r['DATA LIMITE AÇÃO']):'',
+        final:r['DATA LIMITE FINALIZAÇÃO']?daysUntil(r['DATA LIMITE FINALIZAÇÃO']):'',
+        fin:(r['STATUS']||'').toUpperCase()==='FINALIZADO'
+      }))
+      .filter(x=>!x.fin && x.diasParado>=15)
+      .sort((a,b)=>b.diasParado-a.diasParado)
+      .slice(0,50);
+
+    document.getElementById('tbody-criticos').innerHTML=criticos.map(x=>{
+      const acBadge=typeof x.acao==='number'?prazoBadge('AÇÃO',x.acao):'';
+      const fiBadge=typeof x.final==='number'?prazoBadge('FINALIZAR',x.final):'';
+      return `<tr><td>${x.proc}</td><td>${x.razao}</td><td>${x.status}</td><td>${x.diasParado}</td><td>${acBadge}</td><td>${fiBadge}</td></tr>`;
+    }).join('');
+  }
+
+  function getCanvas(id){const c=document.getElementById(id); if(!c) return null; const r=c.getBoundingClientRect(); if(r.width===0||r.height===0){c.width=400;c.height=240;} else {c.width=r.width; c.height=r.height;} return c.getContext('2d');}
+  function drawBar(id,data){const ctx=getCanvas(id); if(!ctx) return; const {canvas:c}=ctx; ctx.clearRect(0,0,c.width,c.height); const labels=data.map(d=>String(d[0]).slice(0,16)); const values=data.map(d=>d[1]); const max=Math.max(1,...values); const pad=30; const n=values.length||1; const barW=Math.max(12,(c.width-pad*2)/n*0.7); const gap=(c.width-pad*2)/n*0.3; values.forEach((v,i)=>{const x=pad+i*(barW+gap); const bh=(c.height-pad*2)*(v/max); const y=c.height-pad-bh; ctx.fillStyle=['#0b72ff','#16a34a','#f59e0b','#ef4444','#9333ea','#06b6d4'][i%6]; ctx.fillRect(x,y,barW,bh); ctx.fillStyle='#444'; ctx.font='11px system-ui'; ctx.fillText(labels[i], x, c.height-10); ctx.fillText(v, x+barW/2-6, y-6);}); ctx.strokeStyle= getComputedStyle(document.documentElement).getPropertyValue('--border'); ctx.strokeRect(0,0,c.width,c.height);}
+  function drawLine(id,data){const ctx=getCanvas(id); if(!ctx) return; const {canvas:c}=ctx; ctx.clearRect(0,0,c.width,c.height); const labels=data.map(d=>d[0]); const values=data.map(d=>d[1]); const max=Math.max(1,...values); const pad=40; const n=values.length||1; const step=(c.width-pad*2)/Math.max(1,n-1); ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent'); ctx.lineWidth=2; ctx.beginPath(); values.forEach((v,i)=>{const x=pad+i*step; const y=c.height-pad-(c.height-pad*2)*(v/max); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent'); ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();}); ctx.stroke(); ctx.fillStyle='#555'; ctx.font='11px system-ui'; labels.forEach((l,i)=>{const x=pad+i*step; ctx.fillText(String(l), x-12, c.height-12);}); ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--border'); ctx.strokeRect(0,0,c.width,c.height);}
+  function drawDonut(id,data){const ctx=getCanvas(id); if(!ctx) return; const {canvas:c}=ctx; ctx.clearRect(0,0,c.width,c.height); const total=data.reduce((a,b)=>a+b[1],0)||1; const cx=c.width/2, cy=c.height/2, r=Math.min(cx,cy)-20, inner=r*0.6; let start=0; const colors=['#ef4444','#f59e0b','#0b72ff','#16a34a','#9333ea','#06b6d4']; data.forEach((d,i)=>{const angle=(d[1]/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.fillStyle=colors[i%colors.length]; ctx.arc(cx,cy,r,start,start+angle); ctx.lineTo(cx,cy); ctx.fill(); start+=angle;}); ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over'; ctx.fillStyle='#333'; ctx.font='bold 14px system-ui'; ctx.textAlign='center'; ctx.fillText('ATRASADOS', cx, cy-6); ctx.fillText(String(total), cx, cy+14); ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--border'); ctx.strokeRect(0,0,c.width,c.height);}
+  function monthKey(d){return `${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
+  function drawAllCharts(){
+    const byStatus=aggregate(registros.map(r=>(r['STATUS']||'—'))); drawBar('chart-status',byStatus);
+    const byTec=aggregate(registros.map(r=>(r['TÉCNICO']||'—'))); drawBar('chart-tecnicos',byTec);
+    const bySet=aggregate(registros.map(r=>(r['SETOR ATUAL']||'—'))); drawBar('chart-setores',bySet);
+    const finMonthMap={}; registros.filter(r=>(r['STATUS']||'').toUpperCase()==='FINALIZADO').forEach(r=>{const d=parseDateBR(r['DATA MOVIMENTAÇÃO']); if(d){const k=monthKey(d); finMonthMap[k]=(finMonthMap[k]||0)+1;}}); const finSeries=Object.entries(finMonthMap).sort((a,b)=>{const [ma,ya]=a[0].split('/').map(Number); const [mb,yb]=b[0].split('/').map(Number); return ya!==yb?ya-yb:ma-mb;}); drawLine('chart-finalizacoes',finSeries);
+    const atrasados=aggregate(registros.filter(r=>((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&daysIdle(r)>=15).map(r=>['ATRASADO',1])); drawDonut('chart-atrasados', atrasados.length?atrasados:[['SEM ATRASO',1]]);
+    const tmMap={}; registros.forEach(r=>{const s=r['SETOR ATUAL']||'—'; if((r['STATUS']||'').toUpperCase()==='FINALIZADO') return; const d=daysBetween(r['DATA CADASTRO'],r['DATA MOVIMENTAÇÃO']); if(typeof d==='number'){ (tmMap[s]=(tmMap[s]||[])).push(d); }}); const tmSeries=Object.entries(tmMap).map(([s,arr])=>[s,Math.round(arr.reduce((a,b)=>a+b,0)/arr.length)]); drawBar('chart-tempo-setor',tmSeries);
+    const tecMonths={}; registros.forEach(r=>{const tec=r['TÉCNICO']||'—'; const d=parseDateBR(r['DATA MOVIMENTAÇÃO']); if(!d) return; const k=monthKey(d); tecMonths[tec]=tecMonths[tec]||{}; tecMonths[tec][k]=(tecMonths[tec][k]||0)+1;}); const allMonths={}; Object.values(tecMonths).forEach(map=>{Object.entries(map).forEach(([m,c])=>{allMonths[m]=(allMonths[m]||0)+c;});}); const evolSeries=Object.entries(allMonths).sort((a,b)=>{const [ma,ya]=a[0].split('/').map(Number); const [mb,yb]=b[0].split('/').map(Number); return ya!==yb?ya-yb:ma-mb;}); drawLine('chart-evol-tec',evolSeries);
+    const assuntos=aggregate(registros.map(r=>r['ASSUNTO']||'—')); drawBar('chart-assuntos',assuntos);
+  }
+
+  document.getElementById('filter-search').oninput=()=>{renderRegistros();drawAllCharts();};
+  document.getElementById('filter-status').onchange=()=>{renderRegistros();drawAllCharts();};
+  document.getElementById('filter-tecnico').onchange=()=>{renderRegistros();drawAllCharts();};
+  document.getElementById('filter-setor').onchange=()=>{renderRegistros();drawAllCharts();};
+  document.getElementById('btn-filter-atrasados').onclick=()=>{
+    const btn=document.getElementById('btn-filter-atrasados');
+    btn.dataset.on=btn.dataset.on==='1'?'0':'1';
+    btn.textContent=btn.dataset.on==='1'?'MOSTRAR TODOS':'MOSTRAR APENAS ATRASADOS';
+    renderRegistros(); drawAllCharts();
+  };
+  document.getElementById('btn-clear-filters').onclick=()=>{
+    document.getElementById('filter-search').value='';
+    document.getElementById('filter-status').value='';
+    document.getElementById('filter-tecnico').value='';
+    document.getElementById('filter-setor').value='';
+    document.getElementById('btn-filter-atrasados').dataset.on='0';
+    document.getElementById('btn-filter-atrasados').textContent='MOSTRAR APENAS ATRASADOS';
+    renderRegistros(); drawAllCharts();
+  };
+
+  document.getElementById('btn-add').onclick=()=>{
+    if(session?.role!=='admin'){alert('SOMENTE ADMIN PODE ADICIONAR.');return;}
+    const pAc = parseInt(document.getElementById('new-prazo-acao').value||'',10);
+    const pFi = parseInt(document.getElementById('new-prazo-final').value||'',10);
+    const limAc = Number.isInteger(pAc)?addDaysFromToday(pAc):'';
+    const limFi = Number.isInteger(pFi)?addDaysFromToday(pFi):'';
+    const item={
+      "DATA CADASTRO":(document.getElementById('new-data').value||'').trim(),
+      "CNPJ":(document.getElementById('new-cnpj').value||'').trim(),
+      "RAZÃO SOCIAL":(document.getElementById('new-razao').value||'').trim(),
+      "Nº PROCESSO":(document.getElementById('new-proc').value||'').trim(),
+      "Nº TR":(document.getElementById('new-tr').value||'').trim(),
+      "SETOR ATUAL":document.getElementById('new-setor').value,
+      "ASSUNTO":document.getElementById('new-assunto').value,
+      "STATUS":document.getElementById('new-status').value,
+      "TÉCNICO":document.getElementById('new-tecnico').value,
+      "DATA MOVIMENTAÇÃO":(document.getElementById('new-mov').value||'').trim(),
+      "PRAZO AÇÃO (DIAS)":Number.isInteger(pAc)?pAc:'',
+      "PRAZO FINALIZAÇÃO (DIAS)":Number.isInteger(pFi)?pFi:'',
+      "DATA LIMITE AÇÃO":limAc,
+      "DATA LIMITE FINALIZAÇÃO":limFi,
+      "OBSERVAÇÕES":(document.getElementById('new-obs').value||'').trim()
+    };
+    const key=uniqueKey(item); if(!key){document.getElementById('new-msg').textContent='INFORME Nº PROCESSO OU CNPJ.';return;}
+    if(registros.find(r=>uniqueKey(r)===key)){document.getElementById('new-msg').textContent='JÁ EXISTE REGISTRO COM ESSA CHAVE.';return;}
+    registros.push(item); saveJSON(STORAGE_KEY,registros);
+    document.getElementById('new-msg').textContent='REGISTRO ADICIONADO.';
+    updateAll();
+  };
+
+  function openEditModal(idx){
+    const r=registros[idx];
+    populateLists();
+    document.getElementById('edit-data').value=r['DATA CADASTRO']||'';
+    document.getElementById('edit-cnpj').value=r['CNPJ']||'';
+    document.getElementById('edit-razao').value=r['RAZÃO SOCIAL']||'';
+    document.getElementById('edit-proc').value=r['Nº PROCESSO']||'';
+    document.getElementById('edit-tr').value=r['Nº TR']||'';
+    document.getElementById('edit-assunto').value=r['ASSUNTO']||'';
+    document.getElementById('edit-tecnico').value=r['TÉCNICO']||'';
+    document.getElementById('edit-setor').value=r['SETOR ATUAL']||'';
+    document.getElementById('edit-status').value=r['STATUS']||'EM ANDAMENTO';
+    document.getElementById('edit-mov').value=r['DATA MOVIMENTAÇÃO']||'';
+    document.getElementById('edit-obs').value=r['OBSERVAÇÕES']||'';
+    document.getElementById('edit-backdrop').classList.add('show');
+
+    document.getElementById('btn-edit-save').onclick=()=>{
+      const pAc = parseInt(document.getElementById('edit-prazo-acao').value||'',10);
+      const pFi = parseInt(document.getElementById('edit-prazo-final').value||'',10);
+      const limAc = Number.isInteger(pAc)?addDaysFromToday(pAc):(r['DATA LIMITE AÇÃO']||'');
+      const limFi = Number.isInteger(pFi)?addDaysFromToday(pFi):(r['DATA LIMITE FINALIZAÇÃO']||'');
+
+      r['DATA CADASTRO']=(document.getElementById('edit-data').value||'').trim();
+      r['CNPJ']=(document.getElementById('edit-cnpj').value||'').trim();
+      r['RAZÃO SOCIAL']=(document.getElementById('edit-razao').value||'').trim();
+      r['Nº PROCESSO']=(document.getElementById('edit-proc').value||'').trim();
+      r['Nº TR']=(document.getElementById('edit-tr').value||'').trim();
+      r['ASSUNTO']=document.getElementById('edit-assunto').value;
+      r['STATUS']=document.getElementById('edit-status').value;
+      r['TÉCNICO']=document.getElementById('edit-tecnico').value;
+      r['SETOR ATUAL']=document.getElementById('edit-setor').value;
+      r['DATA MOVIMENTAÇÃO']=(document.getElementById('edit-mov').value||'').trim();
+      r['PRAZO AÇÃO (DIAS)']=Number.isInteger(pAc)?pAc:(r['PRAZO AÇÃO (DIAS)']||'');
+      r['PRAZO FINALIZAÇÃO (DIAS)']=Number.isInteger(pFi)?pFi:(r['PRAZO FINALIZAÇÃO (DIAS)']||'');
+      r['DATA LIMITE AÇÃO']=limAc;
+      r['DATA LIMITE FINALIZAÇÃO']=limFi;
+      r['OBSERVAÇÕES']=(document.getElementById('edit-obs').value||'').trim();
+
+      saveJSON(STORAGE_KEY,registros);
+      document.getElementById('edit-backdrop').classList.remove('show');
+      renderRegistros(); updateKPIs(); drawAllCharts();
+    };
+    document.getElementById('btn-edit-cancel').onclick=()=>{document.getElementById('edit-backdrop').classList.remove('show');};
+  }
+
+  function runReport(type){
+    let head=[],rows=[];
+    if(type==='status'){head=['STATUS','QTD'];rows=aggregate(registros.map(r=>r['STATUS']||'—'));}
+    else if(type==='tecnico'){head=['TÉCNICO','QTD'];rows=aggregate(registros.map(r=>r['TÉCNICO']||'—'));}
+    else if(type==='setor'){head=['SETOR','QTD'];rows=aggregate(registros.map(r=>r['SETOR ATUAL']||'—'));}
+    else if(type==='atrasados'){head=['PROCESSO','RAZÃO','DIAS'];rows=registros.filter(r=>((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&daysIdle(r)>=15).map(r=>[r['Nº PROCESSO'],r['RAZÃO SOCIAL'],daysIdle(r)]);}
+    else if(type==='tempo-setor'){head=['SETOR','TEMPO MÉDIO'];const m={};registros.forEach(r=>{if((r['STATUS']||'').toUpperCase()==='FINALIZADO')return;const s=r['SETOR ATUAL']||'—';const d=daysBetween(r['DATA CADASTRO'],r['DATA MOVIMENTAÇÃO']);if(typeof d==='number'){(m[s]=m[s]||[]).push(d);}});rows=Object.entries(m).map(([s,v])=>[s,Math.round(v.reduce((a,b)=>a+b,0)/v.length)]);}
+    else if(type==='finalizacoes-mes'){head=['MÊS','FINALIZADOS'];const m={};registros.filter(r=>(r['STATUS']||'').toUpperCase()==='FINALIZADO').forEach(r=>{const d=parseDateBR(r['DATA MOVIMENTAÇÃO']);if(d){const k=`${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;m[k]=(m[k]||0)+1;}});rows=Object.entries(m);}
+    else if(type==='mais-recentes'){head=['PROCESSO','RAZÃO','DATA MOV'];rows=registros.slice().sort((a,b)=>parseDateBR(b['DATA MOVIMENTAÇÃO'])-parseDateBR(a['DATA MOVIMENTAÇÃO'])).slice(0,10).map(r=>[r['Nº PROCESSO'],r['RAZÃO SOCIAL'],r['DATA MOVIMENTAÇÃO']]);}
+    else if(type==='sem-mov-x'){head=['PROCESSO','RAZÃO','DIAS'];const x=parseInt(document.getElementById('report-xdias').value,10)||30;rows=registros.filter(r=>((r['STATUS']||'').toUpperCase()!=='FINALIZADO')&&daysIdle(r)>=x).map(r=>[r['Nº PROCESSO'],r['RAZÃO SOCIAL'],daysIdle(r)]);}
+    else if(type==='fila-historico'){head=['SGPE','ASSUNTO','DATA FILA','TÉCNICO','STATUS','ACEITO POR','DATA ACEITE'];const hist=loadJSON(FILA_HIST_KEY)||[];rows=hist.map(h=>[h.sgpe,h.assunto,h.data,h.tecnico,h.status||'ACEITO',h.aceitoPor||'',h.dataAceite||'']);}
+    document.getElementById('report-head').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+    document.getElementById('report-body').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+    document.getElementById('report-count').textContent=`${rows.length} ITENS`;
+  }
+  document.getElementById('btn-run-report').onclick=()=>{runReport(document.getElementById('report-type').value);};
+  document.getElementById('btn-export-pdf').onclick=()=>{
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','pt','a4');
+    doc.setFontSize(16);
+    doc.text("RELATÓRIO - FILA DE TRABALHO", 297, 40, { align: "center" });
+    doc.setFontSize(10);
+    doc.text("SISTEMA DESENVOLVIDO POR RICHARD MOTTA COELHO • USO EXCLUSIVO DOS NGCs", 297, 58, { align: "center" });
+    let y=90;
+    doc.setFontSize(11);
+    doc.setTextColor(0);
+    doc.text("SGPE",40,y); doc.text("ASSUNTO",110,y); doc.text("DATA",240,y); doc.text("TÉCNICO",310,y); doc.text("STATUS",410,y);
+    y+=8; doc.setDrawColor(200); doc.line(40,y,555,y);
+    y+=12;
+    fila.forEach(f=>{
+      doc.text(String(f.sgpe||''),40,y);
+      doc.text(String(f.assunto||''),110,y);
+      doc.text(String(f.data||''),240,y);
+      doc.text(String(f.tecnico||''),310,y);
+      doc.text(String(f.status||'PENDENTE'),410,y);
+      y+=16;
+      if(y>760){doc.addPage(); y=60;}
+    });
+    doc.save("RELATORIO_FILA.pdf");
+  };
+  document.getElementById('btn-export-excel').onclick=()=>{
+    const t=document.getElementById('report-head').outerHTML+document.getElementById('report-body').outerHTML;
+    const blob=new Blob([`<table>${t}</table>`],{type:'application/vnd.ms-excel'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RELATORIO.XLS';a.click();
+  };
+  document.getElementById('btn-export-csv').onclick=()=>{
+    const head=[...document.querySelectorAll('#report-head th')].map(th=>th.textContent);
+    const rows=[...document.querySelectorAll('#report-body tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>`"${String(td.textContent).replace(/"/g,'""')}"`).join(','));
+    const csv=[head.join(','),...rows].join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RELATORIO.csv';a.click();
+  };
+
+  document.getElementById('btn-export-json').onclick=()=>{
+    const blob=new Blob([JSON.stringify({registros,lists,cfg,fila},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DADOS.json';a.click();
+  };
+  document.getElementById('btn-export-csv-data').onclick=()=>{
+    const head=["DATA CADASTRO","CNPJ","RAZÃO SOCIAL","Nº PROCESSO","Nº TR","SETOR ATUAL","ASSUNTO","STATUS","TÉCNICO","DATA MOVIMENTAÇÃO","PRAZO AÇÃO (DIAS)","PRAZO FINALIZAÇÃO (DIAS)","DATA LIMITE AÇÃO","DATA LIMITE FINALIZAÇÃO","OBSERVAÇÕES"];
+    const rows=registros.map(r=>head.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(','));
+    const csv=[head.join(','),...rows].join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DADOS.csv';a.click();
+  };
+  document.getElementById('btn-export-xlsx-data').onclick=()=>{
+    const head=["DATA CADASTRO","CNPJ","RAZÃO SOCIAL","Nº PROCESSO","Nº TR","SETOR ATUAL","ASSUNTO","STATUS","TÉCNICO","DATA MOVIMENTAÇÃO","PRAZO AÇÃO (DIAS)","PRAZO FINALIZAÇÃO (DIAS)","DATA LIMITE AÇÃO","DATA LIMITE FINALIZAÇÃO","OBSERVAÇÕES"];
+    const rows=registros.map(r=>'<tr>'+head.map(k=>`<td>${String(r[k]??'')}</td>`).join('')+'</tr>').join('');
+    const table=`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    const blob=new Blob([table],{type:'application/vnd.ms-excel'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DADOS.xls';a.click();
+  };
+
+  document.getElementById('btn-import-json').onclick=()=>{
+    const f=document.getElementById('fileJson').files[0]; if(!f){document.getElementById('import-msg-json').textContent='SELECIONE UM ARQUIVO .JSON';return;}
+    const r=new FileReader(); r.onload=()=>{
+      try{
+        const data=JSON.parse(r.result);
+        if(Array.isArray(data.registros)) registros=data.registros;
+        if(data.lists) lists=data.lists;
+        if(data.cfg) cfg=data.cfg;
+        if(Array.isArray(data.fila)) fila=data.fila;
+        saveJSON(STORAGE_KEY,registros); saveJSON(LISTS_KEY,lists); saveJSON(CFG_KEY,cfg); saveJSON(FILA_KEY,fila);
+        updateAll();
+        document.getElementById('import-msg-json').textContent='IMPORTAÇÃO CONCLUÍDA.';
+      }catch(e){document.getElementById('import-msg-json').textContent='ARQUIVO INVÁLIDO.';}
+    }; r.readAsText(f);
+  };
+  document.getElementById('btn-import-csv').onclick=()=>{
+    const f=document.getElementById('fileCsv').files[0]; if(!f){document.getElementById('import-msg-csv').textContent='SELECIONE UM ARQUIVO .CSV';return;}
+    const r=new FileReader(); r.onload=()=>{
+      try{
+        const lines=r.result.split(/\r?\n/).filter(Boolean);
+        const head=lines.shift().split(',').map(h=>h.replace(/(^"|"$)/g,'').trim());
+        const mapRow=(line)=>{const cols=line.match(/("([^"]|"")*"|[^,]+)/g)||[]; const vals=cols.map(c=>c.replace(/(^"|"$)/g,'').replace(/""/g,'"')); const obj={}; head.forEach((h,i)=>{obj[h]=vals[i]||'';}); return obj; };
+        const imported=lines.map(mapRow).map(obj=>({
+          "DATA CADASTRO":obj["DATA CADASTRO"]||'',
+          "CNPJ":obj["CNPJ"]||'',
+          "RAZÃO SOCIAL":obj["RAZÃO SOCIAL"]||'',
+          "Nº PROCESSO":obj["Nº PROCESSO"]||'',
+          "Nº TR":obj["Nº TR"]||'',
+          "SETOR ATUAL":obj["SETOR ATUAL"]||'',
+          "ASSUNTO":obj["ASSUNTO"]||'',
+          "STATUS":obj["STATUS"]||'EM ANDAMENTO',
+          "TÉCNICO":obj["TÉCNICO"]||'',
+          "DATA MOVIMENTAÇÃO":obj["DATA MOVIMENTAÇÃO"]||'',
+          "PRAZO AÇÃO (DIAS)":obj["PRAZO AÇÃO (DIAS)"]||'',
+          "PRAZO FINALIZAÇÃO (DIAS)":obj["PRAZO FINALIZAÇÃO (DIAS)"]||'',
+          "DATA LIMITE AÇÃO":obj["DATA LIMITE AÇÃO"]||'',
+          "DATA LIMITE FINALIZAÇÃO":obj["DATA LIMITE FINALIZAÇÃO"]||'',
+          "OBSERVAÇÕES":obj["OBSERVAÇÕES"]||''
+        }));
+        registros=registros.concat(imported);
+        saveJSON(STORAGE_KEY,registros);
+        updateAll();
+        document.getElementById('import-msg-csv').textContent='CSV IMPORTADO.';
+      }catch(e){document.getElementById('import-msg-csv').textContent='CSV INVÁLIDO.';}
+    }; r.readAsText(f);
+  };
+
+  function applyThemeFromStorage(){
+    const th=loadJSON(THEME_KEY);
+    document.body.classList.toggle('theme-dark', th?.mode==='dark');
+    document.body.classList.toggle('theme-gray', th?.mode==='gray');
+    document.documentElement.style.setProperty('--accent', th?.accent||'#0b72ff');
+    document.documentElement.style.setProperty('--bg', th?.bg||'#f7f8fa');
+    document.documentElement.style.setProperty('--text', th?.text||'#0f1520');
+  }
+  applyThemeFromStorage();
+  document.getElementById('btn-apply-theme').onclick=()=>{
+    const mode=document.getElementById('theme-select').value;
+    const bg=document.getElementById('bg-color').value;
+    const accent=document.getElementById('accent-color').value;
+    const text=document.getElementById('text-color').value;
+    saveJSON(THEME_KEY,{mode,bg,accent,text}); applyThemeFromStorage();
+  };
+  document.getElementById('btn-reset-theme').onclick=()=>{localStorage.removeItem(THEME_KEY); applyThemeFromStorage();};
+  document.getElementById('btn-save-logo').onclick=()=>{
+    const f=document.getElementById('logo-input').files[0]; if(!f) return;
+    const r=new FileReader(); r.onload=()=>{localStorage.setItem(LOGO_KEY,r.result); document.getElementById('login-logo').src=r.result; document.getElementById('app-logo').src=r.result;}; r.readAsDataURL(f);
+  };
+  const savedLogo=localStorage.getItem(LOGO_KEY); if(savedLogo){document.getElementById('login-logo').src=savedLogo;document.getElementById('app-logo').src=savedLogo;}
+
+  document.getElementById('btn-add-user').onclick=()=>{
+    const u=document.getElementById('usr-name').value.trim();
+    const p=document.getElementById('usr-pass').value.trim();
+    const role=document.getElementById('usr-role').value;
+    if(!u||!p){document.getElementById('user-msg').textContent='INFORME USUÁRIO E SENHA.';return;}
+    const users=loadJSON(USERS_KEY)||{};
+    users[u]={pass:p,role}; saveJSON(USERS_KEY,users);
+    document.getElementById('user-msg').textContent='USUÁRIO SALVO.';
+  };
+  document.getElementById('btn-save-lists').onclick=()=>{
+    const tecs=(document.getElementById('list-tecnicos').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const sets=(document.getElementById('list-setores').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const assuntos=(document.getElementById('list-assuntos').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const sts=(document.getElementById('list-status').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    cfg.limAcao=parseInt(document.getElementById('cfg-lim-acao').value,10)||cfg.limAcao;
+    cfg.limFinal=parseInt(document.getElementById('cfg-lim-final').value,10)||cfg.limFinal;
+    lists={tecnicos:tecs.length?tecs:lists.tecnicos, setores:sets.length?sets:lists.setores, assuntos:assuntos.length?assuntos:lists.assuntos, status:sts.length?sts:(lists.status||['EM ANDAMENTO','FINALIZADO','AGUARDANDO DOCUMENTOS','DILIGÊNCIA'])};
+    saveJSON(LISTS_KEY,lists); populateLists();
+    document.getElementById('lists-msg').textContent='LISTAS E PRAZOS SALVOS.';
+    updateKPIs(); renderRegistros(); drawAllCharts(); renderFila();
+  };
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='F1'){ e.preventDefault(); document.getElementById('tutorial-backdrop').classList.add('show'); }
+  });
+  document.getElementById('btn-tutorial-close').onclick=()=>{ document.getElementById('tutorial-backdrop').classList.remove('show'); };
+
+  function updateAll(){ populateLists(); renderFila(); renderRegistros(); updateKPIs(); drawAllCharts(); }
+
+  if(!registros || registros.length===0){
+    registros=[{
+      "DATA CADASTRO":"01/11/2025",
+      "CNPJ":"12.345.678/0001-90",
+      "RAZÃO SOCIAL":"EMPRESA MODELO",
+      "Nº PROCESSO":"SGPE-0001",
+      "Nº TR":"TR-123",
+      "SETOR ATUAL":"SCC/CS",
+      "ASSUNTO":"LICITAÇÃO",
+      "STATUS":"EM ANDAMENTO",
+      "TÉCNICO":"RICHARD",
+      "DATA MOVIMENTAÇÃO":"05/11/2025",
+      "PRAZO AÇÃO (DIAS)":5,
+      "PRAZO FINALIZAÇÃO (DIAS)":10,
+      "DATA LIMITE AÇÃO":addDaysFromToday(2),
+      "DATA LIMITE FINALIZAÇÃO":addDaysFromToday(6),
+      "OBSERVAÇÕES":"REGISTRO EXEMPLO"
+    }];
+    saveJSON(STORAGE_KEY,registros);
+  }
+  if(!fila || fila.length===0){
+    fila=[{sgpe:"SGPE-9999",assunto:"ANÁLISE",data:"02/11/2025",tecnico:"",status:"PENDENTE"}];
+    saveJSON(FILA_KEY,fila);
+  }
+
+  if(session){ setUI(true); updateAll(); } else { populateLists(); }
+})();
+</script>
+</body>
+</html>
